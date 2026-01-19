@@ -11,4 +11,9 @@ public record UserResponse(
         String role,
         String status,
         List<CarResponse> cars
-) {}
+) {
+
+    public UserResponse( UUID id, String fullName, List<CarResponse> cars) {
+        this(id, fullName, "", "", "", "", cars);
+    }
+}

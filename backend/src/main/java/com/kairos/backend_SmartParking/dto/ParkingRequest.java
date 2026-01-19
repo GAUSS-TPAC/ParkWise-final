@@ -14,4 +14,6 @@ public class ParkingRequest {
     private String location;
     private ParkingType type; // "REGULAR", "VIP", "HANDICAPPED"
     private Double pricePerHour;
+
+
 }

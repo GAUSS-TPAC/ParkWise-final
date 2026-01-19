@@ -21,14 +21,14 @@ public class ParkingService {
     // ================= CREATE =================
     public Parking create(ParkingRequest request) {
 
-        if (parkingRepository.existsByCode(request.code())) {
+        if (parkingRepository.existsByCode(request.getCode())) {
             throw new IllegalArgumentException("Ce code de parking existe déjà.");
         }
 
         Parking parking = new Parking();
-        parking.setCode(request.code());
-        parking.setZone(request.zone());
-        parking.setPricePerHour(request.pricePerHour());
+        parking.setCode(request.getCode());
+        parking.setZone(request.getLocation());
+        parking.setPricePerHour(request.getPricePerHour());
         parking.setStatus(ParkingStatus.FREE);
 
         return parkingRepository.save(parking);
