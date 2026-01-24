@@ -4,6 +4,7 @@
     import com.kairos.backend_SmartParking.enums.PaymentStatus;
     import jakarta.persistence.*;
 
+    import java.math.BigDecimal;
     import java.util.UUID;
 
     @Entity
@@ -17,7 +18,7 @@
         private UUID userId;
 
         @Column(nullable = false)
-        private Integer durationHours;
+        private BigDecimal amount;
 
         @Enumerated(EnumType.STRING)
         @Column(name = "mode_paiement", nullable = false)
@@ -33,10 +34,10 @@
         }
 
         // Constructeur complet
-        public Payment(UUID userId, Integer durationHours, ModePaiement modePaiement) {
+        public Payment(UUID userId, BigDecimal amount, ModePaiement modePaiement) {
             this.id = UUID.randomUUID();
             this.userId = userId;
-            this.durationHours = durationHours;
+            this.amount = amount;
             this.modePaiement = modePaiement;
         }
 
@@ -45,12 +46,12 @@
             return id;
         }
 
-        public Integer getDurationHours() {
-            return durationHours;
+        public BigDecimal getAmount() {
+            return amount;
         }
 
-        public void setDurationHours(Integer amount) {
-            this.durationHours = amount;
+        public void setAmount(BigDecimal amount) {
+            this.amount = amount;
         }
 
         public UUID getUserId() {
