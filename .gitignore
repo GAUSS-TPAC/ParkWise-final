@@ -1,0 +1,38 @@
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backend (Maven/Java)
+target/
+**/target/
+**/*.class
+**/mvnw
+**/mvnw.cmd
+.mvn/
+
+# Frontend (Node)
+node_modules/
+**/node_modules/
+**/dist/
+**/build/
+.env
+.env.local
+
+# API Documentation / Temporary
+uploads/
+images/
+
+# Python / OCR
+venv_ocr/
+**/__pycache__/
+*.py[cod]
+*$py.class
+**/models/
+**/ocr_service.log
+**/image_logs/

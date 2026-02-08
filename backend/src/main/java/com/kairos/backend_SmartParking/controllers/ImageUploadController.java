@@ -20,6 +20,24 @@ public class ImageUploadController {
             @RequestBody byte[] imgBytes,
             @RequestParam("apikey") String apiKey) {
 
+        System.out.println("=== UPLOAD CONTROLLER ===");
+        System.out.println("API Key: " + apiKey);
+        System.out.println("Image size: " + imgBytes.length + " bytes");
+        System.out.println("ImageService autowired: " + (imageService != null));
+
+        if (!SECRET.equals(apiKey)) {
+            return ResponseEntity.status(401).body("Invalid API KEY");
+        }
+
+        imageService.handleIncomingImage(imgBytes);
+        return ResponseEntity.ok("Image received");
+    }
+
+    @PostMapping(value = "/upload1", consumes = {MediaType.IMAGE_JPEG_VALUE, "image/png"})
+    public ResponseEntity<String> uploadImage1(
+            @RequestBody byte[] imgBytes,
+            @RequestParam("apikey") String apiKey) {
+
         if (!SECRET.equals(apiKey)) {
             return ResponseEntity.status(401).body("Invalid API KEY");
         }

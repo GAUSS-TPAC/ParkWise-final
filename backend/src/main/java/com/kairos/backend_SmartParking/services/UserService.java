@@ -22,8 +22,15 @@ public class UserService {
 
     // ================= CREATE =================
     public Users create(Users user) {
-        if (userRepository.existsByUsername(user.getUsername())) {
+        if (user.getUsername() != null && userRepository.existsByUsername(user.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
+        }
+        if (user.getEmail() != null && userRepository.existsByEmail(user.getEmail())) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+        // Assurer qu'on a au moins un username (utiliser l'email si absent)
+        if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
+            user.setUsername(user.getEmail());
         }
         return userRepository.save(user);
     }

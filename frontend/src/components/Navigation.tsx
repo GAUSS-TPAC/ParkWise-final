@@ -1,9 +1,28 @@
 import { Building2 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { authService } from "../api/authService";
+import { useState, useEffect } from "react";
 
 export function Navigation() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated());
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setIsAuthenticated(authService.isAuthenticated());
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  const handleLogout = () => {
+    authService.logout();
+    setIsAuthenticated(false);
+    navigate('/');
+  };
 
   const menuItems = [
     { label: "Home", path: "/" },
@@ -50,18 +69,28 @@ export function Navigation() {
           </div>
 
           <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              asChild
-            >
-              <Link to="/login">Login</Link>
-            </Button>
-            <Button
-              className="bg-primary hover:bg-primary/90"
-              asChild
-            >
-              <Link to="/register">Register</Link>
-            </Button>
+            {isAuthenticated ? (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/dashboard">Dashboard</Link>
+                </Button>
+                <Button
+                  onClick={handleLogout}
+                  className="bg-red-500 hover:bg-red-600 text-white"
+                >
+                  Logout
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link to="/login">Login</Link>
+                </Button>
+                <Button className="bg-primary hover:bg-primary/90" asChild>
+                  <Link to="/register">Register</Link>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </div>

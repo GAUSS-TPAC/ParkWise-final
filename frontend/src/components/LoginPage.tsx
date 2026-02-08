@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { authService } from "../api/authService";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 
-export function LoginPage() {
+interface LoginPageProps {
+  onLogin?: (email: string, password: string) => Promise<boolean>;
+}
+
+export function LoginPage({ onLogin }: LoginPageProps) {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -18,26 +21,21 @@ export function LoginPage() {
     setLoading(true);
 
     try {
-      // Pour l'instant, simulation d'authentification
-      // TODO: Remplacer par l'appel réel à /api/auth/login
-      const mockUser = {
-        id: "1",
-        email: email,
-        fullName: "John Doe",
-        role: "admin"
-      };
-
-      // Simulation de token
-      localStorage.setItem('token', 'mock-jwt-token');
-      localStorage.setItem('user', JSON.stringify(mockUser));
-
-      // Déclencher l'événement pour mettre à jour l'état d'authentification
-      window.dispatchEvent(new Event('storage'));
-
-      toast.success("Connexion réussie !");
-      navigate("/dashboard");
+      if (onLogin) {
+        const success = await onLogin(email, password);
+        if (success) {
+          navigate("/dashboard");
+        }
+      } else {
+        // Fallback simulation if prop not provided
+        localStorage.setItem('token', 'mock-jwt-token');
+        localStorage.setItem('user', JSON.stringify({ id: "1", email, fullName: "User", role: "admin" }));
+        window.dispatchEvent(new Event('storage'));
+        toast.success("Connexion réussie !");
+        navigate("/dashboard");
+      }
     } catch (error) {
-      toast.error("Échec de la connexion. Vérifiez vos identifiants.");
+      toast.error("Échec de la connexion.");
     } finally {
       setLoading(false);
     }

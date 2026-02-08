@@ -1,83 +1,128 @@
 package com.kairos.backend_SmartParking.services;
 
-import com.kairos.backend_SmartParking.dto.PaymentCreateRequest;
-import com.kairos.backend_SmartParking.entities.Parking;
-import com.kairos.backend_SmartParking.entities.ParkingSession;
-import com.kairos.backend_SmartParking.enums.ParkingSessionStatus;
-import com.kairos.backend_SmartParking.repositories.ParkingRepository;
-import com.kairos.backend_SmartParking.repositories.ParkingSessionRepository;
-import com.kairos.backend_SmartParking.repositories.PaymentRepository;
 import com.kairos.backend_SmartParking.entities.Payment;
+import com.kairos.backend_SmartParking.entities.ParkingSession;
+import com.kairos.backend_SmartParking.enums.ModePaiement;
 import com.kairos.backend_SmartParking.enums.PaymentStatus;
+import com.kairos.backend_SmartParking.enums.ParkingSessionStatus;
+import com.kairos.backend_SmartParking.repositories.PaymentRepository;
+import com.kairos.backend_SmartParking.repositories.ParkingSessionRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Service de gestion des paiements
+ * Gère la simulation de paiement et la mise à jour des sessions
+ */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
     private final ParkingSessionRepository sessionRepository;
-    private final ParkingRepository parkingRepository;
+    private final NotificationService notificationService;
 
+    /**
+     * Simuler un paiement pour une session de parking
+     * 
+     * @param sessionId ID de la session parking
+     * @param modePaiement Mode de paiement (MOBILE_MONEY, CARD, CASH)
+     * @param userId ID de l'utilisateur (optionnel)
+     * @return Payment créé
+     */
+    @Transactional
+    public Payment processPayment(UUID sessionId, ModePaiement modePaiement, UUID userId) {
+        log.info("💳 Traitement paiement - Session: {}, Mode: {}", sessionId, modePaiement);
 
-    public Payment simulatePayment(UUID sessionId) {
-
-        ParkingSession session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new RuntimeException("Session introuvable"));
-
-        if (session.getStatus() != ParkingSessionStatus.PAYMENT_PENDING) {
-            throw new IllegalStateException("Paiement non autorisé");
+        // 1. Récupérer la session
+        Optional<ParkingSession> sessionOpt = sessionRepository.findById(sessionId);
+        
+        if (sessionOpt.isEmpty()) {
+            log.error("❌ Session {} introuvable", sessionId);
+            throw new IllegalArgumentException("Session parking introuvable");
         }
 
+        ParkingSession session = sessionOpt.get();
+
+        // 2. Vérifier que la session est en attente de paiement
+        if (session.getStatus() != ParkingSessionStatus.PAYMENT_PENDING) {
+            log.warn("⚠️ Session {} n'est pas en attente de paiement (statut: {})", 
+                    sessionId, session.getStatus());
+            throw new IllegalStateException("La session n'est pas en attente de paiement");
+        }
+
+        // 3. Vérifier qu'un montant est défini
+        if (session.getAmount() == null || session.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            log.error("❌ Montant invalide pour session {}", sessionId);
+            throw new IllegalStateException("Montant de paiement invalide");
+        }
+
+        // 4. Créer le paiement
         Payment payment = new Payment();
-        payment.setUserId(session.getUserId());
+        payment.setUserId(userId != null ? userId : UUID.randomUUID()); // Utilisateur anonyme si non fourni
         payment.setAmount(session.getAmount());
-        payment.setPaymentStatus(PaymentStatus.COMPLETED);
+        payment.setModePaiement(modePaiement);
+        payment.setPaymentStatus(PaymentStatus.COMPLETED); // Simulation: toujours réussi
 
-        paymentRepository.save(payment);
+        payment = paymentRepository.save(payment);
 
+        // 5. Mettre à jour la session
         session.setPayment(payment);
         session.setStatus(ParkingSessionStatus.PAID);
         sessionRepository.save(session);
 
+        log.info("✅ Paiement {} effectué avec succès - Montant: {} FCFA", 
+                payment.getId(), payment.getAmount());
+
+        notificationService.notifyStatsUpdate();
+
         return payment;
     }
 
-    public Payment create(PaymentCreateRequest request, String code) {
-
-        // Récupérer le parking pour connaître le prix par heure
-        Parking parking = parkingRepository.findById(code)
-                .orElseThrow(() -> new RuntimeException("Parking introuvable"));
-
-        // Calcul du montant
-        BigDecimal amount = BigDecimal.valueOf(request.getDurationHours() * parking.getPricePerHour());
-
-        Payment payment = new Payment(
-                request.getUserId(),
-                amount,
-                request.getModePaiement()
-        );
-
-        payment.setPaymentStatus(PaymentStatus.PENDING);
-
-        return paymentRepository.save(payment);
+    /**
+     * Simuler un paiement (version simplifiée pour tests)
+     * Accepte toujours le paiement
+     * 
+     * @param sessionId ID de la session
+     * @return true si paiement réussi
+     */
+    @Transactional
+    public boolean simulatePayment(UUID sessionId) {
+        try {
+            // Utiliser Mobile Money par défaut pour la simulation
+            processPayment(sessionId, ModePaiement.MOBILE_MONEY, null);
+            return true;
+        } catch (Exception e) {
+            log.error("❌ Erreur simulation paiement: {}", e.getMessage());
+            return false;
+        }
     }
 
-
-
-    public Payment updateStatus(UUID id, PaymentStatus status) {
-        Payment p = paymentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Paiement introuvable"));
-        p.setPaymentStatus(status);
-        return paymentRepository.save(p);
+    /**
+     * Vérifier le statut de paiement d'une session
+     * 
+     * @param sessionId ID de la session
+     * @return true si payé, false sinon
+     */
+    public boolean isSessionPaid(UUID sessionId) {
+        Optional<ParkingSession> session = sessionRepository.findById(sessionId);
+        return session.isPresent() && session.get().getStatus() == ParkingSessionStatus.PAID;
     }
 
-    public Payment get(UUID id) {
-        return paymentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Paiement introuvable"));
+    /**
+     * Récupérer les détails d'un paiement
+     * 
+     * @param paymentId ID du paiement
+     * @return Payment ou Optional.empty()
+     */
+    public Optional<Payment> getPaymentDetails(UUID paymentId) {
+        return paymentRepository.findById(paymentId);
     }
 }
