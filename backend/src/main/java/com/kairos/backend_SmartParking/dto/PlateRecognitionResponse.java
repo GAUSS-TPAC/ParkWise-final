@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 public class PlateRecognitionResponse {
     private String licensePlate;
     private Float confidence;        // 0.0 à 1.0
-    private Boolean success;
+    private boolean success;         // Primitif pour générer isSuccess()
     private String errorMessage;
     private Long processingTimeMs;
 }

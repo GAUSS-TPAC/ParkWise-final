@@ -175,7 +175,7 @@ export function VehiclesPage() {
                   <Label htmlFor="owner">Owner *</Label>
                   <Select
                     value={formData.userId}
-                    onValueChange={(value) => setFormData({ ...formData, userId: value })}
+                    onValueChange={(value: string) => setFormData({ ...formData, userId: value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select owner" />

@@ -17,6 +17,8 @@ import { SettingsPage } from "./components/SettingsPage";
 import { ParkingMapPage } from "./components/ParkingMapPage";
 import { BookingPage } from "./components/BookingPage";
 import { ContactPage } from "./components/ContactPage";
+import { PublicPaymentPage } from "./components/PublicPaymentPage";
+import { GateMonitorPage } from "./components/GateMonitorPage";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { authService } from "./api/authService";
@@ -94,6 +96,7 @@ export default function App() {
       // TODO: Implémenter l'appel réel à /api/auth/login
       // Pour l'instant, simulation
       await authService.login({ email, password });
+      window.dispatchEvent(new Event('storage'));
       toast.success("Connexion réussie !");
       return true;
     } catch (error) {
@@ -104,24 +107,29 @@ export default function App() {
 
   const handleRegister = async (data: any) => {
     try {
-      // Appel au backend Spring Boot pour créer l'utilisateur
       const registerData = {
         fullName: data.fullName,
         email: data.email,
         phone: data.phone,
         password: data.password,
-        role: data.role || "USER"
+        role: data.role || "user"
       };
 
-      // Utilise le service utilisateur pour créer le compte
-      // TODO: Implémenter l'appel réel à /api/users
-      // Pour l'instant, simulation
-      console.log("Données d'inscription:", registerData);
+      const response = await authService.register(registerData);
 
-      toast.success("Compte créé avec succès ! Vous pouvez vous connecter.");
+      if (response.token) {
+        // Redéclencher l'état pour que Navigation et ProtectedRoute voient le changement
+        window.dispatchEvent(new Event('storage'));
+        toast.success("Compte créé et connecté avec succès !");
+        return true;
+      }
+
+      toast.success("Compte créé avec succès ! Connectez-vous.");
       return true;
-    } catch (error) {
-      toast.error("Erreur lors de la création du compte.");
+    } catch (error: any) {
+      console.error("Erreur register:", error);
+      const message = error.response?.data || "Erreur lors de la création du compte.";
+      toast.error(message);
       return false;
     }
   };
@@ -198,6 +206,10 @@ export default function App() {
           </MainLayout>
         } />
 
+        <Route path="/pay" element={
+          <PublicPaymentPage />
+        } />
+
         {/* Routes Admin avec protection */}
         <Route path="/dashboard" element={
           <ProtectedRoute>
@@ -211,6 +223,14 @@ export default function App() {
           <ProtectedRoute>
             <AdminLayout>
               <ParkingSpotsPage />
+            </AdminLayout>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/gate-monitor" element={
+          <ProtectedRoute>
+            <AdminLayout>
+              <GateMonitorPage />
             </AdminLayout>
           </ProtectedRoute>
         } />

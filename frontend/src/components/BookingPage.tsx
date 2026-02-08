@@ -5,7 +5,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Separator } from "./ui/separator";
-import { Check, Car, Clock, CreditCard, MapPin } from "lucide-react";
+import { Check, Car, Clock, CreditCard, MapPin, DollarSign } from "lucide-react";
 
 export function BookingPage() {
   const [step, setStep] = useState(1);
@@ -87,8 +87,8 @@ export function BookingPage() {
                       key={spot.id}
                       onClick={() => setBookingData({ ...bookingData, spot: spot.id })}
                       className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.spot === spot.id
-                          ? "border-primary bg-primary/5"
-                          : "border-gray-200 hover:border-primary/50"
+                        ? "border-primary bg-primary/5"
+                        : "border-gray-200 hover:border-primary/50"
                         }`}
                     >
                       <div className="flex items-center justify-between">
@@ -141,7 +141,7 @@ export function BookingPage() {
                     <Label htmlFor="duration">Duration (hours)</Label>
                     <Select
                       value={bookingData.duration}
-                      onValueChange={(value) =>
+                      onValueChange={(value: string) =>
                         setBookingData({ ...bookingData, duration: value })
                       }
                     >
@@ -168,7 +168,7 @@ export function BookingPage() {
                   <Label htmlFor="vehicle">Vehicle Type</Label>
                   <Select
                     value={bookingData.vehicle}
-                    onValueChange={(value) => setBookingData({ ...bookingData, vehicle: value })}
+                    onValueChange={(value: string) => setBookingData({ ...bookingData, vehicle: value })}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select vehicle type" />
@@ -201,8 +201,8 @@ export function BookingPage() {
                 <div
                   onClick={() => setBookingData({ ...bookingData, paymentMethod: "card" })}
                   className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.paymentMethod === "card"
-                      ? "border-primary bg-primary/5"
-                      : "border-gray-200 hover:border-primary/50"
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-200 hover:border-primary/50"
                     }`}
                 >
                   <div className="flex items-center gap-3">
@@ -221,8 +221,8 @@ export function BookingPage() {
                 <div
                   onClick={() => setBookingData({ ...bookingData, paymentMethod: "cash" })}
                   className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.paymentMethod === "cash"
-                      ? "border-primary bg-primary/5"
-                      : "border-gray-200 hover:border-primary/50"
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-200 hover:border-primary/50"
                     }`}
                 >
                   <div className="flex items-center gap-3">
@@ -239,8 +239,8 @@ export function BookingPage() {
                 <div
                   onClick={() => setBookingData({ ...bookingData, paymentMethod: "mobile" })}
                   className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.paymentMethod === "mobile"
-                      ? "border-primary bg-primary/5"
-                      : "border-gray-200 hover:border-primary/50"
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-200 hover:border-primary/50"
                     }`}
                 >
                   <div className="flex items-center gap-3">

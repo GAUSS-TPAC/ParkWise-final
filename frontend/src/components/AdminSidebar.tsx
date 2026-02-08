@@ -9,6 +9,7 @@ import {
   Settings,
   LogOut,
   Building2,
+  Monitor,
 } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 
@@ -22,6 +23,7 @@ export function AdminSidebar({ onLogout }: AdminSidebarProps) {
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
     { id: "parking-spots", label: "Parking Spots", icon: ParkingCircle, path: "/parking-spots" },
+    { id: "gate-monitor", label: "Gate Monitor", icon: Monitor, path: "/gate-monitor" },
     { id: "reservations", label: "Reservations", icon: Calendar, path: "/reservations" },
     { id: "vehicles", label: "Vehicles", icon: Car, path: "/vehicles" },
     { id: "payments", label: "Payments", icon: CreditCard, path: "/payments" },

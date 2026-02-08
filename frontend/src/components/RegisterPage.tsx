@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Building2 } from "lucide-react";
 
 interface RegisterPageProps {
-  onRegister: (data: any) => boolean;
+  onRegister: (data: any) => Promise<boolean> | boolean;
 }
 
 export function RegisterPage({ onRegister }: RegisterPageProps) {
@@ -22,7 +22,7 @@ export function RegisterPage({ onRegister }: RegisterPageProps) {
     role: "user",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -31,8 +31,11 @@ export function RegisterPage({ onRegister }: RegisterPageProps) {
     }
 
     // Call onRegister and check if successful
-    if (onRegister(formData)) {
-      navigate("/login"); // Navigate to login page after successful registration
+    const result = onRegister(formData);
+    const success = result instanceof Promise ? await result : result;
+
+    if (success) {
+      navigate("/dashboard"); // Navigate to dashboard since user is now logged in
     }
   };
 
@@ -43,7 +46,7 @@ export function RegisterPage({ onRegister }: RegisterPageProps) {
           <div className="flex items-center gap-2">
             <Building2 className="h-10 w-10 text-primary" />
             <span className="text-2xl" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-              ParkingPro
+              ParkWise
             </span>
           </div>
         </Link>
@@ -126,7 +129,7 @@ export function RegisterPage({ onRegister }: RegisterPageProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
-                <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
+                <Select value={formData.role} onValueChange={(value: string) => setFormData({ ...formData, role: value })}>
                   <SelectTrigger id="role" className="bg-white">
                     <SelectValue />
                   </SelectTrigger>
@@ -155,5 +158,6 @@ export function RegisterPage({ onRegister }: RegisterPageProps) {
         </Card>
       </div>
     </div>
+
   );
 }

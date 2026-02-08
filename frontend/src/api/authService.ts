@@ -26,8 +26,11 @@ export const authService = {
   },
 
   async register(registerData: RegisterData) {
-    // Utilise l'endpoint users existant
-    const response = await api.post('/users', registerData);
+    const response = await api.post('/auth/register', registerData);
+    if (response.data.token) {
+      localStorage.setItem('token', response.data.token);
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+    }
     return response.data;
   },
 
