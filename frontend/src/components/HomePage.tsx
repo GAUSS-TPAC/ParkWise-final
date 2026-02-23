@@ -13,18 +13,18 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
 
   const features = [
     {
-      title: "Real-time Parking Monitoring",
-      description: "Track parking spot availability in real-time with live updates and notifications.",
+      title: "Suivi en Temps Réel",
+      description: "Suivez la disponibilité des places de parking en temps réel avec des mises à jour en direct.",
       icon: MapPin,
     },
     {
-      title: "Online Booking & Payments",
-      description: "Reserve parking spots in advance and pay securely online with multiple payment options.",
+      title: "Réservation & Paiement en Ligne",
+      description: "Réservez votre place à l'avance et payez en toute sécurité via Mobile Money ou Carte Bancaire.",
       icon: Clock,
     },
     {
-      title: "Automated Gate Control",
-      description: "Smart access control with automated gates and license plate recognition.",
+      title: "Contrôle d'Accès Automatisé",
+      description: "Accès intelligent avec barrières automatiques et reconnaissance de plaque d'immatriculation.",
       icon: Shield,
     },
   ];
@@ -85,10 +85,10 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h1 className="text-5xl mb-6" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-                Smart Parking Lot Management
+                Gestion de Parking Intelligente
               </h1>
               <p className="text-xl text-muted-foreground mb-8">
-                Control, monitor, and optimize your parking spaces in real time.
+                Contrôlez, surveillez et optimisez vos espaces de stationnement en temps réel.
               </p>
               <div className="flex gap-4">
                 <Button
@@ -96,14 +96,14 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
                   className="bg-primary hover:bg-primary/90"
                   onClick={() => handleNavigate("/register")}
                 >
-                  Get Started
+                  Commencer
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
                   onClick={() => handleNavigate("/parking-map")}
                 >
-                  View Parking Spots
+                  Voir les Places
                 </Button>
               </div>
             </div>
@@ -123,10 +123,10 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl mb-4" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-              Features
+              Fonctionnalités Clés
             </h2>
             <p className="text-xl text-muted-foreground">
-              Everything you need to manage your parking lot efficiently
+              Tout ce dont vous avez besoin pour gérer votre parking efficacement
             </p>
           </div>
 
@@ -208,42 +208,48 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
         </div>
       </section>
 
-      {/* Parking Availability Preview */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+      {/* Parking Availability Preview - REPLACED BY REAL DATA OR LINK */}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="mb-12">
             <h2 className="text-4xl mb-4" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-              Real-Time Availability
+              Disponibilité en Temps Réel
             </h2>
-            <p className="text-xl text-muted-foreground">Check parking spot status instantly</p>
+            <p className="text-xl text-muted-foreground">Consultez le statut des places avant de venir</p>
           </div>
 
-          <div className="grid grid-cols-10 gap-4 max-w-4xl mx-auto mb-8">
-            {Array.from({ length: 40 }).map((_, index) => (
-              <div
-                key={index}
-                className={`aspect-square rounded-lg ${index % 3 === 0 ? "bg-red-500" : "bg-accent"
-                  } cursor-pointer hover:opacity-80 transition-opacity`}
-                title={index % 3 === 0 ? "Occupied" : "Available"}
-              />
-            ))}
-          </div>
-
-          <div className="flex justify-center gap-8 mb-8">
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-accent rounded" />
-              <span className="text-sm text-muted-foreground">Available</span>
+          <div className="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 max-w-4xl mx-auto">
+            <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div className="space-y-4 text-left">
+                <h3 className="text-2xl font-bold text-primary">Trouvez votre place instantanément</h3>
+                <p className="text-gray-600">
+                  Ne perdez plus de temps à chercher une place. Notre carte interactive vous montre exactement où vous garer.
+                </p>
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                    <span>Vert : Place Libre</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="w-3 h-3 rounded-full bg-red-500"></span>
+                    <span>Rouge : Occupé</span>
+                  </div>
+                </div>
+                <div className="pt-4">
+                  <Button onClick={() => handleNavigate("/parking-map")} size="lg" className="w-full md:w-auto">
+                    Voir la carte en direct <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="relative h-64 bg-gray-100 rounded-xl overflow-hidden group cursor-pointer" onClick={() => handleNavigate("/parking-map")}>
+                <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1506521781263-d8422e82f27a?auto=format&fit=crop&q=80&w=600")' }}></div>
+                <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/40 transition-colors">
+                  <div className="bg-white/90 backdrop-blur px-6 py-3 rounded-full font-bold text-lg shadow-lg">
+                    Explorer le Parking
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 bg-red-500 rounded" />
-              <span className="text-sm text-muted-foreground">Occupied</span>
-            </div>
-          </div>
-
-          <div className="text-center">
-            <Button onClick={() => handleNavigate("/parking-map")} variant="outline">
-              View All Spots <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
           </div>
         </div>
       </section>
@@ -253,52 +259,63 @@ export function HomePage({ onNavigateToSection }: HomePageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl mb-4" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-              Pricing Plans
+              Tarifs
             </h2>
-            <p className="text-xl text-muted-foreground">Choose the perfect plan for your needs</p>
+            <p className="text-xl text-muted-foreground">Des prix adaptés à tous les besoins</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {pricingPlans.map((plan, index) => (
-              <Card
-                key={index}
-                className={`relative ${plan.popular ? "border-primary border-2 shadow-xl scale-105" : "border-2"
-                  }`}
-              >
-                {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-sm">
-                    Most Popular
-                  </div>
-                )}
-                <CardContent className="p-8">
-                  <h3 className="text-2xl mb-2" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>
-                    {plan.name}
-                  </h3>
-                  <div className="mb-6">
-                    <span className="text-4xl" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-                      {plan.price}
-                    </span>
-                    <span className="text-muted-foreground ml-2">/ {plan.period}</span>
-                  </div>
-                  <ul className="space-y-3 mb-8">
-                    {plan.features.map((feature, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <Check className="h-5 w-5 text-accent" />
-                        <span className="text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <Button
-                    className={`w-full ${plan.popular ? "bg-primary hover:bg-primary/90" : ""
-                      }`}
-                    variant={plan.popular ? "default" : "outline"}
-                    onClick={() => handleNavigate("/register")}
-                  >
-                    Get Started
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+            <Card className="border-2 hover:border-primary transition-all hover:shadow-lg">
+              <CardContent className="p-8">
+                <h3 className="text-2xl mb-2" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>Standard</h3>
+                <div className="mb-6">
+                  <span className="text-4xl" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>500 FCFA</span>
+                  <span className="text-muted-foreground ml-2">/ heure</span>
+                </div>
+                <ul className="space-y-3 mb-8">
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Place standard couverte</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Accès 24/7</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Caméras de surveillance</span></li>
+                </ul>
+                <Button className="w-full" variant="outline" onClick={() => handleNavigate("/booking")}>Réserver Maintenant</Button>
+              </CardContent>
+            </Card>
+
+            <Card className="relative border-primary border-2 shadow-xl scale-105">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-white px-4 py-1 rounded-full text-sm">
+                Populaire
+              </div>
+              <CardContent className="p-8">
+                <h3 className="text-2xl mb-2" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>VIP</h3>
+                <div className="mb-6">
+                  <span className="text-4xl" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>1000 FCFA</span>
+                  <span className="text-muted-foreground ml-2">/ heure</span>
+                </div>
+                <ul className="space-y-3 mb-8">
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Place large près de l'entrée</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Service de voiturier (sur demande)</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Surveillance renforcée</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Bornes de recharge électrique</span></li>
+                </ul>
+                <Button className="w-full bg-primary hover:bg-primary/90" onClick={() => handleNavigate("/booking")}>Réserver VIP</Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 hover:border-primary transition-all hover:shadow-lg">
+              <CardContent className="p-8">
+                <h3 className="text-2xl mb-2" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>Abonnement Mensuel</h3>
+                <div className="mb-6">
+                  <span className="text-4xl" style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>50.000 FCFA</span>
+                  <span className="text-muted-foreground ml-2">/ mois</span>
+                </div>
+                <ul className="space-y-3 mb-8">
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Place réservée garantie</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Accès illimité</span></li>
+                  <li className="flex items-center gap-2"><Check className="h-5 w-5 text-green-500" /> <span className="text-sm">Badges d'accès NFC inclus</span></li>
+                </ul>
+                <Button className="w-full" variant="outline" onClick={() => handleNavigate("/contact")}>Nous Contacter</Button>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>

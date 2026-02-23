@@ -3,15 +3,19 @@ import { Toaster } from "./components/ui/sonner";
 import { toast } from "sonner";
 import { Navigation } from "./components/Navigation";
 import { AdminSidebar } from "./components/AdminSidebar";
+import { ClientSidebar } from "./components/ClientSidebar";
 import { HomePage } from "./components/HomePage";
 import { LoginPage } from "./components/LoginPage";
 import { RegisterPage } from "./components/RegisterPage";
 import { Dashboard } from "./components/Dashboard";
+import { ClientDashboard } from "./components/ClientDashboard";
 import { ParkingSpotsPage } from "./components/ParkingSpotsPage";
 import { ReservationsPage } from "./components/ReservationsPage";
+import { ClientReservationsPage } from "./components/ClientReservationsPage";
 import { VehiclesPage } from "./components/VehiclesPage";
 import { UsersPage } from "./components/UsersPage";
 import { PaymentsPage } from "./components/PaymentsPage";
+import { ClientPaymentsPage } from "./components/ClientPaymentsPage";
 import { ReportsPage } from "./components/ReportsPage";
 import { SettingsPage } from "./components/SettingsPage";
 import { ParkingMapPage } from "./components/ParkingMapPage";
@@ -56,6 +60,63 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <>{children}</>;
 };
 
+// Role-Based Route Component
+const RoleBasedRoute = ({
+  children,
+  allowedRoles
+}: {
+  children: React.ReactNode;
+  allowedRoles: string[];
+}) => {
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [redirectPath, setRedirectPath] = useState("/");
+
+  useEffect(() => {
+    const checkRole = () => {
+      const userRole = authService.getUserRole();
+
+      if (!userRole) {
+        setIsAuthorized(false);
+        setRedirectPath("/login");
+      } else {
+        const authorized = allowedRoles.some(role =>
+          userRole.toUpperCase() === role.toUpperCase()
+        );
+        setIsAuthorized(authorized);
+
+        // Rediriger vers le dashboard approprié selon le rôle
+        if (!authorized) {
+          if (authService.isAdmin()) {
+            setRedirectPath("/dashboard");
+          } else if (authService.isClient()) {
+            setRedirectPath("/client/dashboard");
+          } else {
+            setRedirectPath("/");
+          }
+        }
+      }
+      setLoading(false);
+    };
+
+    checkRole();
+  }, [allowedRoles]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthorized) {
+    return <Navigate to={redirectPath} replace />;
+  }
+
+  return <>{children}</>;
+};
+
 // Admin Layout Component
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
@@ -69,6 +130,26 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className="flex min-h-screen bg-background">
       <AdminSidebar onLogout={handleLogout} />
+      <main className="flex-1 p-6 ml-64"> {/* ml-64 pour la sidebar */}
+        {children}
+      </main>
+    </div>
+  );
+};
+
+// Client Layout Component
+const ClientLayout = ({ children }: { children: React.ReactNode }) => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    authService.logout();
+    navigate('/login');
+    toast.info("Déconnexion réussie");
+  };
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      <ClientSidebar onLogout={handleLogout} />
       <main className="flex-1 p-6 ml-64"> {/* ml-64 pour la sidebar */}
         {children}
       </main>
@@ -210,76 +291,125 @@ export default function App() {
           <PublicPaymentPage />
         } />
 
-        {/* Routes Admin avec protection */}
+        {/* Routes Admin avec protection par rôle */}
         <Route path="/dashboard" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <Dashboard />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <Dashboard />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/parking-spots" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <ParkingSpotsPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <ParkingSpotsPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/gate-monitor" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <GateMonitorPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <GateMonitorPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/reservations" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <ReservationsPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <ReservationsPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/vehicles" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <VehiclesPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <VehiclesPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/users" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <UsersPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <UsersPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/payments" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <PaymentsPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <PaymentsPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/reports" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <ReportsPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <ReportsPage />
+              </AdminLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 
         <Route path="/settings" element={
           <ProtectedRoute>
-            <AdminLayout>
-              <SettingsPage />
-            </AdminLayout>
+            <RoleBasedRoute allowedRoles={['ADMIN', 'admin']}>
+              <AdminLayout>
+                <SettingsPage />
+              </AdminLayout>
+            </RoleBasedRoute>
+          </ProtectedRoute>
+        } />
+
+        {/* Routes Client avec protection par rôle */}
+        <Route path="/client/dashboard" element={
+          <ProtectedRoute>
+            <RoleBasedRoute allowedRoles={['USER', 'user', 'CLIENT', 'client']}>
+              <ClientLayout>
+                <ClientDashboard />
+              </ClientLayout>
+            </RoleBasedRoute>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/client/reservations" element={
+          <ProtectedRoute>
+            <RoleBasedRoute allowedRoles={['USER', 'user', 'CLIENT', 'client']}>
+              <ClientLayout>
+                <ClientReservationsPage />
+              </ClientLayout>
+            </RoleBasedRoute>
+          </ProtectedRoute>
+        } />
+
+        <Route path="/client/payments" element={
+          <ProtectedRoute>
+            <RoleBasedRoute allowedRoles={['USER', 'user', 'CLIENT', 'client']}>
+              <ClientLayout>
+                <ClientPaymentsPage />
+              </ClientLayout>
+            </RoleBasedRoute>
           </ProtectedRoute>
         } />
 

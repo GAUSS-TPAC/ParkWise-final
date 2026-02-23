@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -6,26 +7,94 @@ import { Label } from "./ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Separator } from "./ui/separator";
 import { Check, Car, Clock, CreditCard, MapPin, DollarSign } from "lucide-react";
+import { toast } from "sonner";
+import { parkingService, Parking } from "../api/parkingService";
+import { reservationService } from "../api/reservationService";
+import { authService } from "../api/authService";
 
 export function BookingPage() {
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [availableSpots, setAvailableSpots] = useState<Parking[]>([]);
+  const [selectedSpotPrice, setSelectedSpotPrice] = useState<number>(0);
+
   const [bookingData, setBookingData] = useState({
     spot: "",
     date: "",
     startTime: "",
-    duration: "",
+    duration: "1",
     vehicle: "",
     plateNumber: "",
     paymentMethod: "",
   });
 
-  const availableSpots = [
-    { id: "A-01", type: "Regular", price: "$5/hr" },
-    { id: "A-03", type: "VIP", price: "$10/hr" },
-    { id: "B-02", type: "Regular", price: "$5/hr" },
-    { id: "B-04", type: "Regular", price: "$5/hr" },
-    { id: "C-02", type: "Handicapped", price: "$3/hr" },
-  ];
+  useEffect(() => {
+    const fetchSpots = async () => {
+      try {
+        const spots = await parkingService.getAllParkings();
+        // Filtrer les parkings LIBRES
+        const freeSpots = spots.filter(spot => spot.status === 'FREE');
+        setAvailableSpots(freeSpots);
+      } catch (error) {
+        toast.error("Erreur lors du chargement des places de parking");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSpots();
+  }, []);
+
+  const handleSpotSelect = (spot: Parking) => {
+    setBookingData({ ...bookingData, spot: spot.code });
+    setSelectedSpotPrice(spot.pricePerHour);
+  };
+
+  const calculateTotal = () => {
+    const durationBtn = parseInt(bookingData.duration || "0");
+    return (durationBtn * selectedSpotPrice).toFixed(0);
+  };
+
+  const handleConfirmReservation = async () => {
+    try {
+      const user = authService.getCurrentUser();
+
+      if (!user) {
+        toast.error("Veuillez vous connecter pour réserver");
+        navigate('/login');
+        return;
+      }
+
+      // Assurer que l'utilisateur a un ID (ajustez selon votre structure d'objet user)
+      const userId = user.id || user.username; // Fallback temporaire
+
+      // Construct ISO start time
+      let isoStartTime: string | undefined = undefined;
+      if (bookingData.date && bookingData.startTime) {
+        try {
+          const dateTime = new Date(`${bookingData.date}T${bookingData.startTime}`);
+          isoStartTime = dateTime.toISOString();
+        } catch (e) {
+          console.error("Invalid date/time", e);
+        }
+      }
+
+      await reservationService.createReservation(
+        userId,
+        bookingData.spot,
+        parseInt(bookingData.duration),
+        bookingData.plateNumber,
+        isoStartTime
+      );
+
+      toast.success("Réservation confirmée avec succès !");
+      navigate('/dashboard'); // Ou vers /reservations si accessible
+    } catch (error) {
+      console.error(error);
+      toast.error("Erreur lors de la réservation. Veuillez réessayer.");
+    }
+  };
 
   const renderStepIndicator = () => (
     <div className="flex items-center justify-center mb-8">
@@ -82,33 +151,39 @@ export function BookingPage() {
             {step === 1 && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-4">
-                  {availableSpots.map((spot) => (
-                    <div
-                      key={spot.id}
-                      onClick={() => setBookingData({ ...bookingData, spot: spot.id })}
-                      className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.spot === spot.id
-                        ? "border-primary bg-primary/5"
-                        : "border-gray-200 hover:border-primary/50"
-                        }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                            <MapPin className="h-6 w-6 text-green-600" />
+                  {loading ? (
+                    <p>Chargement des places...</p>
+                  ) : availableSpots.length === 0 ? (
+                    <p>Aucune place disponible pour le moment.</p>
+                  ) : (
+                    availableSpots.map((spot) => (
+                      <div
+                        key={spot.code}
+                        onClick={() => handleSpotSelect(spot)}
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${bookingData.spot === spot.code
+                          ? "border-primary bg-primary/5"
+                          : "border-gray-200 hover:border-primary/50"
+                          }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                              <MapPin className="h-6 w-6 text-green-600" />
+                            </div>
+                            <div>
+                              <p style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>
+                                Spot {spot.code}
+                              </p>
+                              <p className="text-sm text-muted-foreground">{spot.type || 'Standard'} - {spot.zone || 'General'}</p>
+                            </div>
                           </div>
-                          <div>
-                            <p style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>
-                              Spot {spot.id}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{spot.type}</p>
-                          </div>
+                          <p style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
+                            {spot.pricePerHour} FCFA/h
+                          </p>
                         </div>
-                        <p style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-                          {spot.price}
-                        </p>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             )}
@@ -304,7 +379,7 @@ export function BookingPage() {
                       className="text-2xl text-primary"
                       style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}
                     >
-                      ${(parseInt(bookingData.duration || "0") * 5).toFixed(2)}
+                      {calculateTotal()} FCFA
                     </span>
                   </div>
                 </div>
@@ -326,7 +401,7 @@ export function BookingPage() {
                 </Button>
               ) : (
                 <Button
-                  onClick={() => alert("Booking confirmed!")}
+                  onClick={handleConfirmReservation}
                   className="flex-1 bg-primary hover:bg-primary/90"
                 >
                   Confirm Reservation

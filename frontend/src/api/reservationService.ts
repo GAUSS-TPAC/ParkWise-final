@@ -10,17 +10,25 @@ export interface Reservation {
 }
 
 export const reservationService = {
-  // Récupérer toutes les réservations
+  // Récupérer toutes les réservations (Admin)
   async getAllReservations() {
     const response = await api.get('/reservations');
     return response.data;
   },
 
+  // Récupérer les réservations d'un utilisateur
+  async getReservationsByUser(userId: string) {
+    const response = await api.get(`/reservations/user/${userId}`);
+    return response.data;
+  },
+
   // Créer une réservation
-  async createReservation(userId: string, parkingCode: string, durationHours: number) {
-    const response = await api.post(
-      `/reservations?userId=${userId}&parkingCode=${parkingCode}&durationHours=${durationHours}`
-    );
+  async createReservation(userId: string, parkingCode: string, durationHours: number, licensePlate: string, startTime?: string) {
+    let url = `/reservations?userId=${userId}&parkingCode=${parkingCode}&durationHours=${durationHours}&licensePlate=${licensePlate}`;
+    if (startTime) {
+      url += `&startTime=${startTime}`;
+    }
+    const response = await api.post(url);
     return response.data;
   },
 

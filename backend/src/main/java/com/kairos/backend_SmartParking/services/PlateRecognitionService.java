@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -24,13 +25,13 @@ public class PlateRecognitionService {
     @Value("${python.microservice.url:http://localhost:5000}")
     private String pythonServiceUrl;
 
-    @Value("${python.microservice.timeout:5000}")
-    private int timeoutMs;
-
     private final RestTemplate restTemplate;
 
-    public PlateRecognitionService() {
-        this.restTemplate = new RestTemplate();
+    public PlateRecognitionService(@Value("${python.microservice.timeout:5000}") int timeoutMs) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(timeoutMs);
+        factory.setReadTimeout(timeoutMs);
+        this.restTemplate = new RestTemplate(factory);
     }
 
     /**

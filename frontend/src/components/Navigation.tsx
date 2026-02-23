@@ -72,7 +72,9 @@ export function Navigation() {
             {isAuthenticated ? (
               <>
                 <Button variant="ghost" asChild>
-                  <Link to="/dashboard">Dashboard</Link>
+                  <Link to={authService.isAdmin() ? "/dashboard" : "/client/dashboard"}>
+                    Dashboard
+                  </Link>
                 </Button>
                 <Button
                   onClick={handleLogout}

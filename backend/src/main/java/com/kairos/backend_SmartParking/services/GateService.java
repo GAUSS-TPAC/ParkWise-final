@@ -4,9 +4,12 @@ import com.kairos.backend_SmartParking.dto.GateResponse;
 import com.kairos.backend_SmartParking.dto.PlateRecognitionResponse;
 import com.kairos.backend_SmartParking.entities.Parking;
 import com.kairos.backend_SmartParking.entities.ParkingSession;
+import com.kairos.backend_SmartParking.entities.Reservation;
 import com.kairos.backend_SmartParking.enums.ParkingSessionStatus;
+import com.kairos.backend_SmartParking.enums.ParkingStatus;
 import com.kairos.backend_SmartParking.repositories.ParkingRepository;
 import com.kairos.backend_SmartParking.repositories.ParkingSessionRepository;
+import com.kairos.backend_SmartParking.repositories.ReservationRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +37,7 @@ public class GateService {
     private final PlateRecognitionService plateRecognitionService;
     private final ParkingSessionRepository sessionRepository;
     private final ParkingRepository parkingRepository;
+    private final ReservationRepository reservationRepository;
     private final NotificationService notificationService;
 
     // Tarification: 500 FCFA par heure
@@ -68,6 +72,29 @@ public class GateService {
             String licensePlate = ocrResult.getLicensePlate();
             log.info("✅ Plaque reconnue: {} (confiance: {})", licensePlate, ocrResult.getConfidence());
 
+            // Appeler la méthode qui traite via la plaque
+            GateResponse response = processEntryByPlate(licensePlate, gateId);
+            
+            // Mettre à jour le temps de traitement total (incluant l'OCR)
+            response.setProcessingTimeMs(System.currentTimeMillis() - startTime);
+            
+            return response;
+
+        } catch (Exception e) {
+            log.error("❌ Erreur traitement entrée: {}", e.getMessage(), e);
+            return GateResponse.error("Erreur système. Contactez l'administrateur.");
+        }
+    }
+
+    /**
+     * Traitement d'une entrée avec la plaque déjà reconnue
+     * (Peut être appelé par le contrôleur ou le microservice OCR)
+     */
+    @Transactional
+    public GateResponse processEntryByPlate(String licensePlate, String gateId) {
+        long startTime = System.currentTimeMillis();
+        
+        try {
             // 2. Vérifier si le véhicule n'est pas déjà dans le parking
             List<ParkingSessionStatus> activeStatuses = Arrays.asList(
                     ParkingSessionStatus.ACTIVE,
@@ -91,34 +118,57 @@ public class GateService {
             session.setStatus(ParkingSessionStatus.ACTIVE);
             session.setEntryGateId(gateId);
 
-            // Associer à un parking (prendre le premier disponible ou créer une logique)
-            Optional<Parking> defaultParking = parkingRepository.findAll().stream().findFirst();
-            defaultParking.ifPresent(session::setParking);
+            // 4. Gérer l'attribution de place (Réservation vs Ad-hoc)
+            Optional<Reservation> reservation = reservationRepository.findActiveReservation(licensePlate, java.time.Instant.now());
+            Parking parkingSpot = null;
+
+            if (reservation.isPresent()) {
+                log.info("📅 Réservation trouvée pour {}: Spot {}", licensePlate, reservation.get().getParkingId());
+                parkingSpot = parkingRepository.findById(reservation.get().getParkingId())
+                        .orElseThrow(() -> new RuntimeException("Parking réservé introuvable"));
+                
+                // Le spot est déjà marqué OCCUPIED par ReservationService, c'est bon.
+            } else {
+                // Ad-hoc: Trouver le premier spot LIBRE
+                parkingSpot = parkingRepository.findAll().stream()
+                        .filter(p -> p.getStatus() == ParkingStatus.FREE)
+                        .findFirst()
+                        .orElse(null);
+
+                if (parkingSpot == null) {
+                    log.warn("⛔ Parking COMPLET - Entrée refusée pour {}", licensePlate);
+                    return GateResponse.error("Parking complet. Aucune place disponible.");
+                }
+
+                // Marquer le spot comme OCCUPIED
+                parkingSpot.setStatus(ParkingStatus.OCCUPIED);
+                parkingRepository.save(parkingSpot);
+                log.info("🚗 Place attribuée (Ad-hoc): {}", parkingSpot.getCode());
+            }
+
+            session.setParking(parkingSpot);
 
             session = sessionRepository.save(session);
 
             log.info("✅ Session créée: {} pour plaque {}", session.getId(), licensePlate);
 
-            // 4. Calculer le temps de traitement
-            long processingTime = System.currentTimeMillis() - startTime;
-
             // 5. Retourner la réponse d'autorisation
             GateResponse response = GateResponse.entrySuccess(
                     licensePlate,
-                    ocrResult.getConfidence(),
+                    0.99f, // Confiance simulée/déjà validée
                     session.getId()
             );
-            response.setProcessingTimeMs(processingTime);
+            response.setProcessingTimeMs(System.currentTimeMillis() - startTime);
 
-            // 5. Envoyer notification temps réel (Dashboard/Gate Monitor)
+            // 6. Envoyer notification temps réel (Dashboard/Gate Monitor)
             notificationService.notifyGateEvent(response);
             notificationService.notifyStatsUpdate();
 
             return response;
-
+            
         } catch (Exception e) {
-            log.error("❌ Erreur traitement entrée: {}", e.getMessage(), e);
-            return GateResponse.error("Erreur système. Contactez l'administrateur.");
+            log.error("❌ Erreur traitement entrée (par plaque): {}", e.getMessage(), e);
+            throw e; // Laisser l'appelant gérer l'exception ou la wrapper
         }
     }
 
@@ -187,6 +237,15 @@ public class GateService {
             // 5. Vérifier si déjà payé
             if (session.getStatus() == ParkingSessionStatus.PAID) {
                 session.setStatus(ParkingSessionStatus.EXITED);
+                
+                // Libérer la place de parking
+                if (session.getParking() != null) {
+                    Parking p = session.getParking();
+                    p.setStatus(ParkingStatus.FREE);
+                    parkingRepository.save(p);
+                    log.info("✅ Place libérée: {}", p.getCode());
+                }
+
                 sessionRepository.save(session);
 
                 log.info("✅ Paiement déjà effectué - Ouverture barrière");

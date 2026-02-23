@@ -22,9 +22,11 @@ public class ReservationController {
     public ResponseEntity<Reservation> createReservation(
             @RequestParam String userId,
             @RequestParam String parkingCode,
-            @RequestParam int durationHours
+            @RequestParam int durationHours,
+            @RequestParam String licensePlate,
+            @RequestParam(required = false) Instant startTime
     ) {
-        Reservation reservation = reservationService.createReservation(userId, parkingCode, durationHours);
+        Reservation reservation = reservationService.createReservation(userId, parkingCode, durationHours, licensePlate, startTime);
         return ResponseEntity.ok(reservation);
     }
 
@@ -32,6 +34,13 @@ public class ReservationController {
     @GetMapping
     public ResponseEntity<List<Reservation>> getAllReservations() {
         List<Reservation> reservations = reservationService.findAll();
+        return ResponseEntity.ok(reservations);
+    }
+
+    /** Récupère les réservations d'un utilisateur */
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Reservation>> getUserReservations(@PathVariable String userId) {
+        List<Reservation> reservations = reservationService.findByUserId(userId);
         return ResponseEntity.ok(reservations);
     }
 
