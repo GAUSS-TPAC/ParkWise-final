@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { parkingService, Parking } from "../api/parkingService";
+import { toast } from "sonner";
 import { Card, CardContent } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -9,23 +11,22 @@ export function ParkingMapPage() {
   const [selectedSpot, setSelectedSpot] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const spots = [
-    { id: "A-01", status: "available", type: "Regular", price: "$5/hr", row: "A", position: 1 },
-    { id: "A-02", status: "occupied", type: "Regular", price: "$5/hr", row: "A", position: 2 },
-    { id: "A-03", status: "available", type: "VIP", price: "$10/hr", row: "A", position: 3 },
-    { id: "A-04", status: "occupied", type: "Regular", price: "$5/hr", row: "A", position: 4 },
-    { id: "A-05", status: "available", type: "Handicapped", price: "$3/hr", row: "A", position: 5 },
-    { id: "B-01", status: "occupied", type: "VIP", price: "$10/hr", row: "B", position: 1 },
-    { id: "B-02", status: "available", type: "Regular", price: "$5/hr", row: "B", position: 2 },
-    { id: "B-03", status: "occupied", type: "Regular", price: "$5/hr", row: "B", position: 3 },
-    { id: "B-04", status: "available", type: "Regular", price: "$5/hr", row: "B", position: 4 },
-    { id: "B-05", status: "available", type: "VIP", price: "$10/hr", row: "B", position: 5 },
-    { id: "C-01", status: "occupied", type: "Regular", price: "$5/hr", row: "C", position: 1 },
-    { id: "C-02", status: "available", type: "Handicapped", price: "$3/hr", row: "C", position: 2 },
-    { id: "C-03", status: "available", type: "Regular", price: "$5/hr", row: "C", position: 3 },
-    { id: "C-04", status: "occupied", type: "Regular", price: "$5/hr", row: "C", position: 4 },
-    { id: "C-05", status: "available", type: "VIP", price: "$10/hr", row: "C", position: 5 },
-  ];
+  const [spots, setSpots] = useState<Parking[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSpots = async () => {
+      try {
+        const data = await parkingService.getAllParkings();
+        setSpots(data);
+      } catch (error) {
+        toast.error("Erreur chargement carte parking");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchSpots();
+  }, []);
 
   const handleSpotClick = (spot: any) => {
     setSelectedSpot(spot);
@@ -33,13 +34,22 @@ export function ParkingMapPage() {
   };
 
   const groupedSpots = spots.reduce((acc: any, spot) => {
-    if (!acc[spot.row]) acc[spot.row] = [];
-    acc[spot.row].push(spot);
+    // Extraire la lettre de rangée du code (Ex: P-A01 -> A, ou A01 -> A)
+    // On suppose que le code commence par une lettre ou "P-" suivi d'une lettre
+    let row = "Unk";
+    if (spot.code) {
+      // Tentative d'extraction intelligente
+      const cleanCode = spot.code.replace("P-", "");
+      row = cleanCode.charAt(0);
+    }
+
+    if (!acc[row]) acc[row] = [];
+    acc[row].push(spot);
     return acc;
   }, {});
 
-  const availableCount = spots.filter((s) => s.status === "available").length;
-  const occupiedCount = spots.filter((s) => s.status === "occupied").length;
+  const availableCount = spots.filter((s) => s.status === "FREE").length;
+  const occupiedCount = spots.filter((s) => s.status === "OCCUPIED").length;
 
   return (
     <div className="min-h-screen bg-background p-8">
@@ -141,9 +151,9 @@ export function ParkingMapPage() {
 
                   <div className="grid grid-cols-5 gap-6">
                     {rowSpots.map((spot: any) => {
-                      const isAvailable = spot.status === "available";
+                      const isAvailable = spot.status === "FREE";
                       const isVIP = spot.type === "VIP";
-                      const isHandicapped = spot.type === "Handicapped";
+                      const isHandicapped = spot.type === "HANDICAPPED";
 
                       let bgColor = isAvailable ? "bg-green-500" : "bg-red-500";
                       if (isVIP) bgColor = isAvailable ? "bg-blue-500" : "bg-blue-700";
@@ -151,17 +161,17 @@ export function ParkingMapPage() {
 
                       return (
                         <div
-                          key={spot.id}
+                          key={spot.code}
                           onClick={() => handleSpotClick(spot)}
                           className={`${bgColor} p-6 rounded-lg cursor-pointer hover:shadow-xl hover:scale-105 transition-all`}
                         >
                           <div className="text-center text-white">
                             <Car className="h-12 w-12 mx-auto mb-2" />
                             <p style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-                              {spot.id}
+                              {spot.code}
                             </p>
                             <p className="text-sm opacity-90">{spot.type}</p>
-                            <p className="text-sm opacity-90">{spot.price}</p>
+                            <p className="text-sm opacity-90">{spot.pricePerHour} FCFA/h</p>
                           </div>
                         </div>
                       );
@@ -179,7 +189,7 @@ export function ParkingMapPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle style={{ fontFamily: "Poppins, sans-serif", fontWeight: 700 }}>
-              Spot {selectedSpot?.id}
+              Spot {selectedSpot?.code}
             </DialogTitle>
             <DialogDescription>Parking spot details</DialogDescription>
           </DialogHeader>
@@ -205,20 +215,20 @@ export function ParkingMapPage() {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Hourly Rate</span>
                 <span style={{ fontFamily: "Poppins, sans-serif", fontWeight: 600 }}>
-                  {selectedSpot.price}
+                  {selectedSpot.pricePerHour} FCFA/h
                 </span>
               </div>
 
-              {selectedSpot.status === "available" && (
+              {selectedSpot.status === "FREE" && (
                 <Button className="w-full bg-primary hover:bg-primary/90 mt-4">
                   Reserve This Spot
                 </Button>
               )}
 
-              {selectedSpot.status === "occupied" && (
+              {selectedSpot.status !== "FREE" && (
                 <div className="bg-muted p-4 rounded-lg mt-4">
                   <p className="text-sm text-center text-muted-foreground">
-                    This spot is currently occupied
+                    This spot is currently {selectedSpot.status.toLowerCase()}
                   </p>
                 </div>
               )}

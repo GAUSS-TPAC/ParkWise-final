@@ -25,6 +25,9 @@ public class Reservation {
     private String parkingId;
 
     @Column(nullable = false)
+    private String licensePlate;
+
+    @Column(nullable = false)
     private Instant comeAt;  // Date/heure de début
 
     @Column(nullable = false)

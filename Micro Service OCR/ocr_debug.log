@@ -1,0 +1,45 @@
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès
+Résultats OCR bruts (4): ['P', '5', '', '1']
+Aucune plaque détectée - Direction: ENTRY
+Résultats OCR bruts (2): ['@', '@']
+Aucune plaque détectée - Direction: ENTRY
+Résultats OCR bruts (3): ['5', '4', '5']
+Aucune plaque détectée - Direction: ENTRY
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès
+Essai OCR sur variante: Original
+[Original] Résultats bruts: ['D', '5', 'Ed', '8']
+Essai OCR sur variante: Grayscale
+[Grayscale] Résultats bruts: ['0', 'F']
+Essai OCR sur variante: Preprocessed
+[Preprocessed] Résultats bruts: ['P', '5', '', '1']
+Essai OCR sur variante: Original
+[Original] Résultats bruts: ['A', '8', '[']
+Essai OCR sur variante: Grayscale
+[Grayscale] Résultats bruts: ['8']
+Essai OCR sur variante: Preprocessed
+[Preprocessed] Résultats bruts: ['@', '@']
+Essai OCR sur variante: Original
+[Original] Résultats bruts: ['I', '8', '2']
+Essai OCR sur variante: Grayscale
+[Grayscale] Résultats bruts: ['E', '8', '2']
+Essai OCR sur variante: Preprocessed
+[Preprocessed] Résultats bruts: ['5', '4', '5']
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès
+Région de plaque extraite: (44, 129, 3)
+Essai OCR sur candidat 1/2
+Essai OCR sur candidat 2/2
+Région de plaque extraite: (47, 162, 3)
+Essai OCR sur candidat 1/2
+Essai OCR sur candidat 2/2
+Région de plaque extraite: (65, 176, 3)
+Essai OCR sur candidat 1/2
+Essai OCR sur candidat 2/2
+Chargement du modèle EasyOCR...
+Modèle EasyOCR chargé avec succès

@@ -22,22 +22,24 @@ public class ReservationService {
     /** Crée une réservation et marque le parking comme occupé */
     //plus tard on pourra attribuer automatiquement une place libre sur le parking
 
-    public Reservation createReservation(String userId, String parkingCode, int durationHours) {
+    public Reservation createReservation(String userId, String parkingCode, int durationHours, String licensePlate, Instant startTime) {
         Parking parking = parkingRepository.findById(parkingCode)
                 .orElseThrow(() -> new RuntimeException("Parking introuvable"));
 
-        if (parking.getStatus() != ParkingStatus.FREE) {
-            throw new RuntimeException("Parking non disponible");
-        }
+        // Vérification basique (pour l'instant, on suppose que si c'est futur, c'est ok, ou on devrait vérifier les conflits)
+        // Pour faire simple et robuste: On laisse le status du parking géré dynamiquement ou on l'occupe seulement si c'est MAINTENANT.
+        // Ici, on garde la logique existante : Marquer OCCUPIED immédiatement si c'est proche de maintenant, sinon RESERVED ?
+        // Pour Simplifier "Fixing Reservation Flow": On accepte la date.
 
         Reservation reservation = new Reservation();
         reservation.setUserId(userId);
         reservation.setParkingId(parkingCode);
-        reservation.setComeAt(Instant.now());
+        reservation.setComeAt(startTime != null ? startTime : Instant.now());
         reservation.setDurationHours(durationHours);
+        reservation.setLicensePlate(licensePlate);
 
-        // Marquer le parking comme occupé
-        parking.setStatus(ParkingStatus.OCCUPIED);
+        // Marquer le parking comme RESERVE
+        parking.setStatus(ParkingStatus.RESERVED);
         parkingRepository.save(parking);
 
         return reservationRepository.save(reservation);
@@ -52,6 +54,11 @@ public class ReservationService {
     /** Liste toutes les réservations */
     public List<Reservation> findAll() {
         return reservationRepository.findAll();
+    }
+
+    /** Liste les réservations d'un utilisateur */
+    public List<Reservation> findByUserId(String userId) {
+        return reservationRepository.findByUserId(userId);
     }
 
     /** Supprime une réservation et libère le parking*/

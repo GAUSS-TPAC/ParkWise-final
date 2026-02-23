@@ -281,9 +281,23 @@ export function GateMonitorPage() {
                                     {lastExit.amountDue && (
                                         <p className="text-2xl font-bold text-orange-600">{lastExit.amountDue} FCFA</p>
                                     )}
-                                    <Badge className={lastExit.authorized ? "bg-green-500" : "bg-red-500"}>
-                                        {lastExit.authorized ? "OUVERT" : "FERMÉ"}
-                                    </Badge>
+                                    {lastExit.authorized ? (
+                                        <Badge className="bg-green-500">OUVERT</Badge>
+                                    ) : (
+                                        <div className="flex flex-col gap-2 items-center">
+                                            <Badge className="bg-red-500">PAIEMENT REQUIS</Badge>
+                                            {lastExit.action === "WAIT_PAYMENT" && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="mt-2 text-xs border-orange-200 hover:bg-orange-50 text-orange-700"
+                                                    onClick={() => window.open(`/pay?plate=${lastExit.licensePlate}`, '_blank')}
+                                                >
+                                                    💳 Simuler Paiement Client
+                                                </Button>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         )}

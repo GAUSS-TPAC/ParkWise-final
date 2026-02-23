@@ -46,6 +46,21 @@ export const authService = {
 
   isAuthenticated() {
     return localStorage.getItem('token') !== null;
+  },
+
+  getUserRole() {
+    const user = this.getCurrentUser();
+    return user?.role || null;
+  },
+
+  isAdmin() {
+    const role = this.getUserRole();
+    return role === 'ADMIN' || role === 'admin';
+  },
+
+  isClient() {
+    const role = this.getUserRole();
+    return role === 'USER' || role === 'user' || role === 'CLIENT' || role === 'client';
   }
 };
 

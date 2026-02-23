@@ -39,7 +39,7 @@ public class GateController {
      */
     @PostMapping(value = "/entry", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(
-        summary = "Traiter une entrée de véhicule",
+        summary = "Traiter une entrée de véhicule (Image)",
         description = "Reçoit une image de l'ESP32-CAM, reconnaît la plaque, crée une session parking et autorise l'ouverture"
     )
     public ResponseEntity<GateResponse> processEntry(
@@ -78,6 +78,44 @@ public class GateController {
             log.error("❌ [ENTRY] Erreur inattendue: {}", e.getMessage(), e);
             return ResponseEntity
                     .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(GateResponse.error("Erreur serveur: " + e.getMessage()));
+        }
+    }
+
+    /**
+     * Endpoint ENTRÉE - Traitement d'un véhicule entrant (Par plaque)
+     * Peut être utilisé par le microservice OCR ou pour tester manuellement
+     */
+    @PostMapping(value = "/entry-by-plate")
+    @Operation(
+        summary = "Traiter une entrée de véhicule (Plaque)",
+        description = "Reçoit une plaque d'immatriculation (string), crée une session parking et autorise l'ouverture"
+    )
+    public ResponseEntity<GateResponse> processEntryByPlate(
+            @Parameter(description = "Numéro de plaque", required = true)
+            @RequestParam("plate") String plate,
+            
+            @Parameter(description = "ID du portail d'entrée", example = "GATE_ENTRY_1")
+            @RequestParam(value = "gateId", defaultValue = "GATE_ENTRY_1") String gateId
+    ) {
+        try {
+            log.info("🚗 [ENTRY-BY-PLATE] Requête reçue pour plaque: {}", plate);
+
+            if (plate == null || plate.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body(GateResponse.error("Plaque invalide"));
+            }
+
+            GateResponse response = gateService.processEntryByPlate(plate, gateId);
+
+            if (response.isAuthorized()) {
+                return ResponseEntity.ok(response);
+            } else {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+            }
+
+        } catch (Exception e) {
+            log.error("❌ [ENTRY-BY-PLATE] Erreur: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(GateResponse.error("Erreur serveur: " + e.getMessage()));
         }
     }
